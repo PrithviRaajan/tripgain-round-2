@@ -4,8 +4,8 @@ from typing import List, Dict, Any
 from playwright.sync_api import sync_playwright
 
 SELECTORS = {
-    "ORIGIN_INPUT": "input[placeholder='Select Origin City']",
-    "DESTINATION_INPUT": "input[placeholder='Select Destination City']",
+    "ORIGIN_INPUT": "(//input[@id='anguScroll_value'])[1]",  # First input (Origin)
+    "DESTINATION_INPUT": "(//input[@id='anguScroll_value'])[2]",
     "DATE_LABEL": "label.datepicker.search-date",
     "SEARCH_BUTTON": "button[ng-click*='SearchFlight'], input[value='Search'], .btn-search",
     "CALENDAR_DATE_CELL": "span.spn_low_cell",
@@ -33,17 +33,28 @@ def scrape_flights(origin: str, destination: str, journey_date: str) -> List[Dic
             page.goto("https://www.budgetticket.in", wait_until="domcontentloaded", timeout=60000)
             page.wait_for_timeout(1000)
 
-            # Fill origin
-            print("Entering origin and destination...")
-            page.fill(SELECTORS["ORIGIN_INPUT"], origin)
-            page.wait_for_timeout(3000)
-            for i in range(6):
-                page.keyboard.press("ArrowDown")
-            # page.keyboard.press("ArrowDown")
+            origin_input = page.locator(SELECTORS["ORIGIN_INPUT"])
+            destination_input = page.locator(SELECTORS["DESTINATION_INPUT"])
+
+            # Type origin
+            origin_input.click(force=True)
+            page.wait_for_timeout(300)
+            for ch in origin:
+                origin_input.press(ch)
+                page.wait_for_timeout(80)
+
+            page.wait_for_timeout(1000)
+            page.keyboard.press("ArrowDown")
             page.keyboard.press("Enter")
 
-            # Fill destination
-            page.fill(SELECTORS["DESTINATION_INPUT"], destination)
+            # Type destination
+            destination_input.click(force=True)
+            page.wait_for_timeout(300)
+            for ch in destination:
+                destination_input.press(ch)
+                page.wait_for_timeout(80)
+
+            page.wait_for_timeout(1000)
             page.keyboard.press("ArrowDown")
             page.keyboard.press("Enter")
             page.wait_for_timeout(1000)
